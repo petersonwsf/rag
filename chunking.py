@@ -1,11 +1,29 @@
-"""Leitura de arquivos de texto e divisão em trechos (chunking)."""
+"""Leitura de arquivos (texto e PDF) e divisão em trechos (chunking)."""
 
-SUPPORTED_EXTENSIONS = {".txt", ".md"}
+from io import BytesIO
+
+from pypdf import PdfReader
+from pypdf.errors import PyPdfError
+
+SUPPORTED_EXTENSIONS = {".txt", ".md", ".pdf"}
 
 
-def read_text(raw):
-    """Converte os bytes do arquivo em texto (UTF-8, com ou sem BOM)."""
-    return raw.decode("utf-8-sig")
+def read_text(raw, extension):
+    """Converte os bytes do arquivo em texto, conforme a extensão."""
+    if extension == ".pdf":
+        return read_pdf(raw)
+    return raw.decode("utf-8-sig")  # UTF-8, com ou sem BOM
+
+
+def read_pdf(raw):
+    """Extrai o texto de um PDF. PDFs escaneados (só imagem) não têm texto para extrair."""
+    try:
+        pages = [page.extract_text() for page in PdfReader(BytesIO(raw)).pages]
+    except PyPdfError as error:
+        raise ValueError(f"não foi possível ler o PDF ({error})") from error
+
+    # O PostgreSQL não aceita o caractere nulo, que aparece em alguns PDFs
+    return "\n\n".join(pages).replace("\x00", "")
 
 
 def chunk(text, tokenizer, size=350, overlap=50):

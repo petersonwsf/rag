@@ -7,22 +7,22 @@ Implementação de um pipeline de **RAG** (*Retrieval-Augmented Generation*) em 
 ## Como funciona
 
 ```
-documentos ──► embeddings ─┐
-                           ├─► similaridade de cosseno ──► top_k trechos ──► LLM ──► resposta
-pergunta   ──► embedding  ─┘
+ingestão:  arquivo ──► texto ──► trechos ──► embeddings ──► PostgreSQL (pgvector)
+consulta:  pergunta ──► embedding ──► busca por cosseno ──► top_k trechos ──► LLM ──► resposta
 ```
 
-1. **Indexação:** os documentos são convertidos em vetores com o modelo multilíngue `intfloat/multilingual-e5-small` (Sentence Transformers) e mantidos em memória.
-2. **Recuperação:** a pergunta é convertida em vetor e comparada com cada documento por similaridade de cosseno. Os `top_k` mais próximos são selecionados (padrão: 3).
+1. **Ingestão:** o arquivo (`.txt`, `.md` ou `.pdf`) é dividido em trechos, convertidos em vetores com o modelo multilíngue `intfloat/multilingual-e5-small` (Sentence Transformers) e gravados no banco.
+2. **Recuperação:** a pergunta é convertida em vetor e o banco devolve os `top_k` trechos mais próximos por distância de cosseno (padrão: 3).
 3. **Geração:** os trechos recuperados são enviados como contexto ao LLM, instruído a responder em português e a dizer que não sabe quando o contexto não tem a resposta.
 
-A base de conhecimento atual são seis textos curtos sobre Python (tipos de dados, funções, orientação a objetos, exceções, ambientes virtuais e programação assíncrona), definidos na lista `documents` em `main.py`.
+O arquivo `docs/python_basico.txt` traz seis textos curtos sobre Python para testar.
 
 ## Tecnologias
 
 - Python
 - [Sentence Transformers](https://www.sbert.net/) para os embeddings
-- NumPy para o cálculo de similaridade
+- PostgreSQL com [pgvector](https://github.com/pgvector/pgvector) como banco vetorial
+- [pypdf](https://pypdf.readthedocs.io/) para a leitura de PDF
 - SDK da OpenAI, apontando para a API do [Groq](https://groq.com/) ou do [Gemini](https://ai.google.dev/)
 - python-dotenv para as variáveis de ambiente
 
@@ -49,9 +49,11 @@ GROQ_API_KEY=sua_chave
 GEMINI_API_KEY=sua_chave
 ```
 
-Execute:
+Suba o banco, indexe um arquivo e faça a pergunta:
 
 ```bash
+docker compose up -d
+python ingest.py docs/python_basico.txt
 python main.py
 ```
 
@@ -59,7 +61,7 @@ Na primeira execução, o modelo de embeddings é baixado automaticamente.
 
 ## Banco vetorial e ingestão de arquivos
 
-A ingestão é manual: um comando por arquivo, nos formatos `.txt` e `.md` em UTF-8.
+A ingestão é manual: um comando por arquivo, nos formatos `.txt`, `.md` (em UTF-8) e `.pdf`. PDFs escaneados, só com imagens, não são lidos.
 
 Suba o PostgreSQL com pgvector (as tabelas são criadas por `db/init.sql`):
 
@@ -77,8 +79,6 @@ O texto é dividido em trechos de 350 tokens, com 50 de sobreposição, e cada t
 
 A conexão usa os mesmos padrões do `docker-compose.yml`; para mudar, defina `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `POSTGRES_DB` ou `DATABASE_URL` no `.env`.
 
-> O `main.py` ainda não consulta o banco: ele continua usando os textos definidos no próprio código.
-
 ## Configuração
 
 | O que mudar | Onde, em `main.py` |
@@ -86,7 +86,7 @@ A conexão usa os mesmos padrões do `docker-compose.yml`; para mudar, defina `P
 | Provedor do LLM (`"groq"` ou `"gemini"`) | constante `PROVIDER` |
 | Pergunta | chamada `rag(...)` no fim do arquivo |
 | Quantidade de trechos recuperados | parâmetro `top_k` |
-| Base de conhecimento | lista `documents` |
+| Base de conhecimento | arquivos indexados com `ingest.py` |
 
 A saída mostra a resposta do modelo seguida dos trechos recuperados, cada um com sua pontuação de similaridade.
 
@@ -95,7 +95,7 @@ A saída mostra a resposta do modelo seguida dos trechos recuperados, cada um co
 - [x] Carregar documentos a partir de arquivos `.txt` e `.md`
 - [x] Dividir textos longos em trechos (*chunking*)
 - [x] Guardar os embeddings em um banco vetorial
-- [ ] Consultar o banco no lugar da lista `documents`
-- [ ] Ler arquivos PDF
+- [x] Consultar o banco
+- [x] Ler arquivos PDF
 - [ ] Receber perguntas pelo terminal ou por uma API
 - [ ] Fixar as versões das dependências e adicionar testes

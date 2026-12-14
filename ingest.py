@@ -1,29 +1,18 @@
-"""Indexa um arquivo de texto no banco vetorial.
+"""Indexa um arquivo de texto ou PDF no banco vetorial.
 
 Uso: python ingest.py caminho/do/arquivo.txt
 """
 
 import hashlib
-import os
 import sys
 from pathlib import Path
 
 import psycopg
-from dotenv import load_dotenv
 from pgvector.psycopg import register_vector
 from sentence_transformers import SentenceTransformer
 
 from chunking import SUPPORTED_EXTENSIONS, chunk, read_text
-
-load_dotenv()
-
-EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
-
-# Os valores padrão são os mesmos do docker-compose.yml
-DATABASE_URL = os.getenv("DATABASE_URL") or (
-    f"postgresql://{os.getenv('POSTGRES_USER', 'rag')}:{os.getenv('POSTGRES_PASSWORD', 'rag')}"
-    f"@localhost:{os.getenv('POSTGRES_PORT', '5432')}/{os.getenv('POSTGRES_DB', 'rag')}"
-)
+from db import DATABASE_URL, EMBEDDING_MODEL
 
 
 def ingest(path):
@@ -32,9 +21,9 @@ def ingest(path):
         raise ValueError(f"formato não suportado: use {', '.join(sorted(SUPPORTED_EXTENSIONS))}")
 
     raw = path.read_bytes()
-    text = read_text(raw)
+    text = read_text(raw, path.suffix.lower())
     if not text.strip():
-        raise ValueError("o arquivo está vazio")
+        raise ValueError("nenhum texto encontrado (arquivo vazio ou PDF escaneado)")
 
     file_hash = hashlib.sha256(raw).hexdigest()
 

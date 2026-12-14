@@ -1,0 +1,11 @@
+As listas em Python são coleções ordenadas e mutáveis que podem guardar itens de tipos diferentes. Você adiciona elementos com append, remove com pop ou remove e acessa por índice. As tuplas são parecidas, mas imutáveis, o que as torna seguras para serem usadas como chaves de dicionário. Os conjuntos (sets) guardam elementos únicos e oferecem testes rápidos de pertencimento e operações como união e interseção.
+
+As funções em Python são definidas com a palavra-chave def e aceitam argumentos posicionais, argumentos nomeados e valores padrão. A sintaxe args e kwargs permite que uma função receba qualquer quantidade de argumentos extras. Funções são objetos de primeira classe: podem ser passadas para outras funções, retornadas como valores e guardadas em variáveis.
+
+As classes em Python são definidas com a palavra-chave class e instanciadas ao serem chamadas. O método init inicializa os novos objetos, e self representa a instância atual. A herança permite que uma classe reaproveite e estenda o comportamento de uma classe pai, enquanto métodos especiais como str e eq personalizam o comportamento dos objetos com funções e operadores nativos.
+
+As exceções em Python são tratadas com os blocos try, except, else e finally. O código que pode falhar fica dentro do try, e o bloco except captura erros específicos, como ValueError ou FileNotFoundError. O bloco finally sempre é executado, o que o torna ideal para tarefas de limpeza, como fechar arquivos. Você também pode lançar suas próprias exceções com a palavra-chave raise.
+
+Ambientes virtuais mantêm as dependências de cada projeto Python isoladas dos demais. Você cria um com o módulo venv e o ativa antes de instalar pacotes com o pip. Um arquivo requirements lista as versões exatas dos pacotes que o projeto precisa, para que outras pessoas reproduzam o mesmo ambiente com um único comando.
+
+A biblioteca asyncio permite que o Python lide com várias operações de entrada e saída ao mesmo tempo, sem usar várias threads. Funções declaradas com async def são corrotinas, e a palavra-chave await as pausa até que um resultado esteja pronto. Essa abordagem é especialmente útil para requisições de rede, servidores web e qualquer programa que passe a maior parte do tempo esperando.
