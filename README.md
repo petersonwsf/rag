@@ -39,7 +39,7 @@ source .venv/bin/activate      # Linux/macOS
 Instale as dependências:
 
 ```bash
-pip install numpy sentence-transformers openai python-dotenv
+pip install -r requirements.txt
 ```
 
 Crie um arquivo `.env` na raiz com a chave do provedor que for usar:
@@ -74,4 +74,4 @@ A saída mostra a resposta do modelo seguida dos trechos recuperados, cada um co
 - [ ] Dividir textos longos em trechos (*chunking*)
 - [ ] Guardar os embeddings em um banco vetorial
 - [ ] Receber perguntas pelo terminal ou por uma API
-- [ ] Adicionar `requirements.txt` e testes
+- [ ] Fixar as versões das dependências e adicionar testes
