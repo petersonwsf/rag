@@ -57,6 +57,8 @@ python ingest.py docs/python_basico.txt
 python main.py
 ```
 
+O programa mostra `Pergunta:` e espera você digitar.
+
 Na primeira execução, o modelo de embeddings é baixado automaticamente.
 
 ## Banco vetorial e ingestão de arquivos
@@ -84,11 +86,11 @@ A conexão usa os mesmos padrões do `docker-compose.yml`; para mudar, defina `P
 | O que mudar | Onde, em `main.py` |
 | --- | --- |
 | Provedor do LLM (`"groq"` ou `"gemini"`) | constante `PROVIDER` |
-| Pergunta | chamada `rag(...)` no fim do arquivo |
+| Pergunta | informada no terminal, sem alterar o código |
 | Quantidade de trechos recuperados | parâmetro `top_k` |
 | Base de conhecimento | arquivos indexados com `ingest.py` |
 
-A saída mostra a resposta do modelo seguida dos trechos recuperados, cada um com sua pontuação de similaridade.
+A saída mostra a resposta do modelo.
 
 ## Próximos passos
 
@@ -97,5 +99,6 @@ A saída mostra a resposta do modelo seguida dos trechos recuperados, cada um co
 - [x] Guardar os embeddings em um banco vetorial
 - [x] Consultar o banco
 - [x] Ler arquivos PDF
-- [ ] Receber perguntas pelo terminal ou por uma API
+- [x] Receber perguntas pelo terminal
+- [ ] Receber perguntas por uma API
 - [ ] Fixar as versões das dependências e adicionar testes

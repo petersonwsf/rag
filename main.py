@@ -4,9 +4,9 @@ import sys
 from openai import OpenAI
 from sentence_transformers import SentenceTransformer
 
-from db import EMBEDDING_MODEL, search  # o db.py também carrega o .env
+from db import EMBEDDING_MODEL, search 
 
-PROVIDER = "groq"  # "groq" ou "gemini"
+PROVIDER = "groq" 
 
 if PROVIDER == "groq":
     llm = OpenAI(api_key=os.environ["GROQ_API_KEY"], base_url="https://api.groq.com/openai/v1")
@@ -42,7 +42,7 @@ def gerar_resposta(query, documentos_recuperados):
                 },
                 {"role": "user", "content": f"Context:\n{contexto}\n\nQuestion: {query}"},
            ],
-           temperature=1
+           temperature=0.5
       )
 
       return resposta.choices[0].message.content
@@ -58,9 +58,11 @@ def rag(query, top_k=3):
      return resposta, recuperados
 
 
-resposta, trechos = rag("Como funciona as classes em Python?")
+pergunta = input("Pergunta: ").strip()
+
+if not pergunta:
+     sys.exit("Nenhuma pergunta informada.")
+
+resposta, trechos = rag(pergunta)
 
 print(resposta)
-
-for trecho, arquivo, similaridade in trechos:
-     print(f"- {similaridade:.3f} [{arquivo}]: {trecho}")
