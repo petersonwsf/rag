@@ -91,14 +91,3 @@ A conexão usa os mesmos padrões do `docker-compose.yml`; para mudar, defina `P
 | Base de conhecimento | arquivos indexados com `ingest.py` |
 
 A saída mostra a resposta do modelo.
-
-## Próximos passos
-
-- [x] Carregar documentos a partir de arquivos `.txt` e `.md`
-- [x] Dividir textos longos em trechos (*chunking*)
-- [x] Guardar os embeddings em um banco vetorial
-- [x] Consultar o banco
-- [x] Ler arquivos PDF
-- [x] Receber perguntas pelo terminal
-- [ ] Receber perguntas por uma API
-- [ ] Fixar as versões das dependências e adicionar testes
