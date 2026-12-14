@@ -57,6 +57,28 @@ python main.py
 
 Na primeira execução, o modelo de embeddings é baixado automaticamente.
 
+## Banco vetorial e ingestão de arquivos
+
+A ingestão é manual: um comando por arquivo, nos formatos `.txt` e `.md` em UTF-8.
+
+Suba o PostgreSQL com pgvector (as tabelas são criadas por `db/init.sql`):
+
+```bash
+docker compose up -d
+```
+
+Indexe um arquivo:
+
+```bash
+python ingest.py caminho/do/arquivo.txt
+```
+
+O texto é dividido em trechos de 350 tokens, com 50 de sobreposição, e cada trecho é gravado com o seu embedding. Um arquivo com o mesmo conteúdo não é indexado duas vezes. Se o arquivo for editado, a nova versão é indexada e a anterior continua no banco.
+
+A conexão usa os mesmos padrões do `docker-compose.yml`; para mudar, defina `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `POSTGRES_DB` ou `DATABASE_URL` no `.env`.
+
+> O `main.py` ainda não consulta o banco: ele continua usando os textos definidos no próprio código.
+
 ## Configuração
 
 | O que mudar | Onde, em `main.py` |
@@ -70,8 +92,10 @@ A saída mostra a resposta do modelo seguida dos trechos recuperados, cada um co
 
 ## Próximos passos
 
-- [ ] Carregar documentos a partir de arquivos
-- [ ] Dividir textos longos em trechos (*chunking*)
-- [ ] Guardar os embeddings em um banco vetorial
+- [x] Carregar documentos a partir de arquivos `.txt` e `.md`
+- [x] Dividir textos longos em trechos (*chunking*)
+- [x] Guardar os embeddings em um banco vetorial
+- [ ] Consultar o banco no lugar da lista `documents`
+- [ ] Ler arquivos PDF
 - [ ] Receber perguntas pelo terminal ou por uma API
 - [ ] Fixar as versões das dependências e adicionar testes
