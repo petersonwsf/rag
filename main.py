@@ -17,7 +17,7 @@ else:
     )
     MODEL = "gemini-3.8-flash"
 
-model = SentenceTransformer('all-MiniLM-L6-v2')
+model = SentenceTransformer('intfloat/multilingual-e5-small')
 
 documents = [
     # Tipos de dados
@@ -62,13 +62,14 @@ documents = [
     a maior parte do tempo esperando.""",
 ]
 
-doc_embeddings = model.encode(documents, normalize_embeddings=True)
+# Os modelos E5 esperam o prefixo "passage: " nos documentos e "query: " nas perguntas
+doc_embeddings = model.encode([f"passage: {doc}" for doc in documents], normalize_embeddings=True)
 
 def similaridade_cosseno(a, b):
         return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
 
 def recuperar(query, top_k=3):
-    query_embedding = model.encode(query)
+    query_embedding = model.encode(f"query: {query}", normalize_embeddings=True)
 
     similares = []
     for i, doc_embedding in enumerate(doc_embeddings):

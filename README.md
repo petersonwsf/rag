@@ -12,7 +12,7 @@ documentos ──► embeddings ─┐
 pergunta   ──► embedding  ─┘
 ```
 
-1. **Indexação:** os documentos são convertidos em vetores com o modelo `all-MiniLM-L6-v2` (Sentence Transformers) e mantidos em memória.
+1. **Indexação:** os documentos são convertidos em vetores com o modelo multilíngue `intfloat/multilingual-e5-small` (Sentence Transformers) e mantidos em memória.
 2. **Recuperação:** a pergunta é convertida em vetor e comparada com cada documento por similaridade de cosseno. Os `top_k` mais próximos são selecionados (padrão: 3).
 3. **Geração:** os trechos recuperados são enviados como contexto ao LLM, instruído a responder em português e a dizer que não sabe quando o contexto não tem a resposta.
 
